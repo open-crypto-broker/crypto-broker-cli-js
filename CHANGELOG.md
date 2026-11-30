@@ -3,6 +3,23 @@
 The list of commits in this changelog is automatically generated in the release process.
 The commits follow the Conventional Commit specification.
 
+## [0.6.0] - 2026-11-30
+
+### 🐛 Bug Fixes
+
+- Propagate active trace context over gRPC (#80)
+
+### 🚜 Refactor
+
+- Added sign/verify data command, new API updates (#89)
+- Cli command split (#79)
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump version to v0.6.0
+- Bump version to v0.6.0-rc.0
+- Added npm to dependabot (#81)
+
 ## [0.5.0] - 2026-08-26
 
 ### 🚀 Features
