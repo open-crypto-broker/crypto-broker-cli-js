@@ -55,7 +55,7 @@ configuration.logsExporter.split(',').forEach((logsExporter) => {
     // check and continue if exporter is invalid
     if (!exporter)
         return;
-    logProcessors.push(new BatchLogRecordProcessor(exporter));
+    logProcessors.push(new BatchLogRecordProcessor({ exporter }));
 });
 const loggingProvider = new LoggerProvider({
     processors: logProcessors,

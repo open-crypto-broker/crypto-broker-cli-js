@@ -68,7 +68,7 @@ configuration.logsExporter.split(',').forEach((logsExporter: string) => {
   const exporter = buildExporter(logsExporter.trim());
   // check and continue if exporter is invalid
   if (!exporter) return;
-  logProcessors.push(new BatchLogRecordProcessor(exporter));
+  logProcessors.push(new BatchLogRecordProcessor({ exporter }));
 });
 
 const loggingProvider = new LoggerProvider({
