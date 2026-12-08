@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import 'reflect-metadata';
 import { tracer, tracingProvider } from './otel/tracer.js';
+import { grpcTraceContextInterceptor } from './otel/grpcTraceContext.js';
 import { loggingProvider } from './otel/logger.js';
 import { context, SpanStatusCode, trace } from '@opentelemetry/api';
 import { randomUUID } from 'crypto';
@@ -157,14 +158,16 @@ async function execute(cryptoLib, parsed_args) {
     }
 }
 async function main() {
+    // shortcut: wait for active RPCs until the client exposes cancellation.
+    const stop = new AbortController();
     // signal handling
-    process.on('SIGINT', () => {
+    process.once('SIGINT', () => {
         logger.info('Received SIGINT, exiting...');
-        process.exit(0);
+        stop.abort();
     });
-    process.on('SIGTERM', () => {
+    process.once('SIGTERM', () => {
         logger.info('Received SIGTERM, exiting...');
-        process.exit(0);
+        stop.abort();
     });
     // initializes the parsers
     const parsed_args = init_parser();
@@ -186,18 +189,19 @@ async function main() {
             },
         };
         console.log(JSON.stringify(versions, null, 2));
-        process.exit(0);
+        return;
     }
     try {
         const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         if (parsed_args.command === 'local-benchmark') {
             const cryptoLib = await CryptoBrokerClient.NewLibrary({
                 circuitBreakerOptions: { enabled: false },
-                grpcOptions: { interceptors: [] },
+                grpcOptions: { interceptors: [grpcTraceContextInterceptor] },
             });
             const bench = new Bench({
                 name: 'Local CLI-JS Benchmark',
                 iterations: 100,
+                signal: stop.signal,
             });
             bench
                 .add('hashData', async () => {
@@ -215,7 +219,7 @@ async function main() {
                     profile: 'Default',
                     csr: parsed_args.signCertificate_csr,
                     caCert: parsed_args.signCertificate_caCert,
-                    keyFile: parsed_args.signCertificate_keyFile,
+                    caKey: parsed_args.signCertificate_caKey,
                     encoding: 'PEM',
                 };
                 await execute(cryptoLib, args);
@@ -230,16 +234,20 @@ async function main() {
             console.log('Benchmark Summary:');
             console.table(bench.table());
             console.log(durationLogs.summarizeAvg(['HashData', 'SignCertificate', 'HealthData'], 'Average gRPC response overhead:'));
-            process.exit(0);
+            return;
         }
         // create new client (NewLibrary waits for channel readiness)
         const cryptoLib = await CryptoBrokerClient.NewLibrary({
-            grpcOptions: { interceptors: [] },
+            grpcOptions: { interceptors: [grpcTraceContextInterceptor] },
         });
+        if (stop.signal.aborted)
+            return;
         await execute(cryptoLib, parsed_args);
-        while (parsed_args.delay) {
+        while (parsed_args.delay && !stop.signal.aborted) {
             try {
                 await sleep(parsed_args.delay);
+                if (stop.signal.aborted)
+                    break;
                 await execute(cryptoLib, parsed_args);
             }
             catch (err) {
@@ -265,11 +273,10 @@ async function main() {
     }
     catch (err) {
         logger.error(err.message);
-        process.exit(1);
+        process.exitCode = 1;
     }
     finally {
-        await tracingProvider.shutdown();
-        await loggingProvider.shutdown();
+        await Promise.all([tracingProvider.shutdown(), loggingProvider.shutdown()]);
     }
 }
 main().catch((err) => {

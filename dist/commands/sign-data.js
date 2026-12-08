@@ -1,4 +1,4 @@
-import { AttrCryptoProfile, AttrRpcMethod } from '../otel/attributes.js';
+import { Command } from './command.js';
 import { SignatureFormat, } from '@open-crypto-broker/cryptobroker-client';
 import { enumKeysToStringArray } from '../utils/conversions.js';
 import fs from 'fs';
@@ -30,15 +30,16 @@ export function addSignDataParser(sub_parsers) {
     });
     return signData_parser;
 }
-export class SignDataCommand {
+export class SignDataCommand extends Command {
+    parsed_args;
     methodName = 'SignData';
-    profile;
     keyId;
     keyRaw;
     input;
     format;
     constructor(parsed_args) {
-        this.profile = parsed_args.profile;
+        super(parsed_args);
+        this.parsed_args = parsed_args;
         this.keyId = parsed_args.keyId;
         this.input = parsed_args.input;
         this.format = parsed_args.signature_format;
@@ -57,15 +58,6 @@ export class SignDataCommand {
             input: Buffer.from(this.input),
             signatureFormat: SignatureFormat[this.format] ?? SignatureFormat.SIGNATURE_FORMAT_RAW,
         };
-    }
-    getRequestAttributes() {
-        return {
-            [AttrRpcMethod]: this.methodName,
-            [AttrCryptoProfile]: this.profile,
-        };
-    }
-    getResponseAttributes() {
-        return {};
     }
 }
 //# sourceMappingURL=sign-data.js.map

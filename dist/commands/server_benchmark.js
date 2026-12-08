@@ -1,14 +1,16 @@
+import { Command } from './command.js';
 import { AttrCorrelationId, AttrCryptoBenchmarkResultsSize, AttrRpcMethod, } from '../otel/attributes.js';
 export function addBenchmarkParser(sub_parsers) {
     sub_parsers.add_parser('benchmark', {
         help: 'request server-side benchmark',
     });
 }
-export class BenchmarkCommand {
+export class BenchmarkCommand extends Command {
+    parsed_args;
     methodName = 'Benchmark';
-    profile;
     constructor(parsed_args) {
-        this.profile = parsed_args.profile;
+        super(parsed_args);
+        this.parsed_args = parsed_args;
     }
     getPayload() {
         return {};

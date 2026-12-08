@@ -1,4 +1,4 @@
-import { AttrCryptoProfile, AttrRpcMethod } from '../otel/attributes.js';
+import { Command } from './command.js';
 export function addDecryptDataParser(sub_parsers) {
     const decryptData_parser = sub_parsers.add_parser('decrypt-data', {
         help: 'Decrypts data',
@@ -35,9 +35,9 @@ export function addDecryptDataParser(sub_parsers) {
     });
     return decryptData_parser;
 }
-export class DecryptDataCommand {
+export class DecryptDataCommand extends Command {
+    parsed_args;
     methodName = 'DecryptData';
-    profile;
     keyId;
     keyRaw;
     ciphertext;
@@ -45,7 +45,8 @@ export class DecryptDataCommand {
     aad;
     tag;
     constructor(parsed_args) {
-        this.profile = parsed_args.profile;
+        super(parsed_args);
+        this.parsed_args = parsed_args;
         this.keyId = parsed_args.keyId;
         this.keyRaw = parsed_args.keyRaw;
         this.ciphertext = parsed_args.ciphertext;
@@ -67,15 +68,6 @@ export class DecryptDataCommand {
                 ...(this.tag !== undefined && { tag: this.tag }),
             },
         };
-    }
-    getRequestAttributes() {
-        return {
-            [AttrRpcMethod]: this.methodName,
-            [AttrCryptoProfile]: this.profile,
-        };
-    }
-    getResponseAttributes() {
-        return {};
     }
 }
 //# sourceMappingURL=decrypt-data.js.map

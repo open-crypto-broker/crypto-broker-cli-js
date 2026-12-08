@@ -1,4 +1,4 @@
-import { AttrCryptoProfile, AttrRpcMethod } from '../otel/attributes.js';
+import { Command } from './command.js';
 import { SignatureFormat, } from '@open-crypto-broker/cryptobroker-client';
 import { enumKeysToStringArray } from '../utils/conversions.js';
 import fs from 'fs';
@@ -34,16 +34,17 @@ export function addVerifyDataParser(sub_parsers) {
     });
     return verifyData_parser;
 }
-export class VerifyDataCommand {
+export class VerifyDataCommand extends Command {
+    parsed_args;
     methodName = 'VerifyData';
-    profile;
     keyId;
     keyRaw;
     input;
     signature;
     format;
     constructor(parsed_args) {
-        this.profile = parsed_args.profile;
+        super(parsed_args);
+        this.parsed_args = parsed_args;
         this.keyId = parsed_args.keyId;
         this.input = parsed_args.input;
         this.signature = parsed_args.signature;
@@ -64,15 +65,6 @@ export class VerifyDataCommand {
             signature: Buffer.from(this.signature),
             signatureFormat: SignatureFormat[this.format] ?? SignatureFormat.SIGNATURE_FORMAT_RAW,
         };
-    }
-    getRequestAttributes() {
-        return {
-            [AttrRpcMethod]: this.methodName,
-            [AttrCryptoProfile]: this.profile,
-        };
-    }
-    getResponseAttributes() {
-        return {};
     }
 }
 //# sourceMappingURL=verify-data.js.map
