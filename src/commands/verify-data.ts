@@ -1,6 +1,5 @@
 import { Namespace, SubparsersAction } from 'argparse';
 import { Command } from './command.js';
-import { AttrCryptoProfile, AttrRpcMethod } from '../otel/attributes.js';
 import {
   SignatureFormat,
   VerifyDataPayload,
@@ -41,24 +40,23 @@ export function addVerifyDataParser(sub_parsers: SubparsersAction) {
   return verifyData_parser;
 }
 
-export class VerifyDataCommand implements Command {
+export class VerifyDataCommand extends Command<VerifyDataPayload> {
   readonly methodName = 'VerifyData';
-  profile: string;
-  keyId: string | undefined;
-  keyRaw: Uint8Array | undefined;
-  input: string;
-  signature: Uint8Array;
-  format: string;
+  private readonly keyId: string | undefined;
+  private readonly keyRaw: Uint8Array | undefined;
+  private readonly input: string;
+  private readonly signature: Uint8Array;
+  private readonly format: string;
 
-  constructor(parsed_args: Namespace) {
-    this.profile = parsed_args.profile;
+  constructor(readonly parsed_args: Namespace) {
+    super(parsed_args);
     this.keyId = parsed_args.keyId;
     this.input = parsed_args.input;
     this.signature = parsed_args.signature;
     this.format = parsed_args.signature_format;
 
     // get file contents
-    this.keyRaw = fs.readFileSync(parsed_args.keyFile);
+    this.keyRaw = this.keyRaw && fs.readFileSync(parsed_args.keyFile);
   }
 
   getPayload(): VerifyDataPayload {
@@ -75,15 +73,5 @@ export class VerifyDataCommand implements Command {
       signatureFormat:
         SignatureFormat[this.format] ?? SignatureFormat.SIGNATURE_FORMAT_RAW,
     };
-  }
-
-  getRequestAttributes() {
-    return {
-      [AttrRpcMethod]: this.methodName,
-      [AttrCryptoProfile]: this.profile,
-    };
-  }
-  getResponseAttributes() {
-    return {};
   }
 }

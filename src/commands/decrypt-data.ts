@@ -1,7 +1,6 @@
 import { Namespace, SubparsersAction } from 'argparse';
 import { Command } from './command.js';
 import { DecryptDataPayload } from '@open-crypto-broker/cryptobroker-client';
-import { AttrCryptoProfile, AttrRpcMethod } from '../otel/attributes.js';
 
 export function addDecryptDataParser(sub_parsers: SubparsersAction) {
   const decryptData_parser = sub_parsers.add_parser('decrypt-data', {
@@ -42,18 +41,17 @@ export function addDecryptDataParser(sub_parsers: SubparsersAction) {
   return decryptData_parser;
 }
 
-export class DecryptDataCommand implements Command {
+export class DecryptDataCommand extends Command<DecryptDataPayload> {
   readonly methodName = 'DecryptData';
-  profile: string;
-  keyId: string | undefined;
-  keyRaw: Uint8Array | undefined;
-  ciphertext: string;
-  nonce: Uint8Array;
-  aad: Uint8Array | undefined;
-  tag: Uint8Array | undefined;
+  private readonly keyId: string | undefined;
+  private readonly keyRaw: Uint8Array | undefined;
+  private readonly ciphertext: string;
+  private readonly nonce: Uint8Array;
+  private readonly aad: Uint8Array | undefined;
+  private readonly tag: Uint8Array | undefined;
 
-  constructor(parsed_args: Namespace) {
-    this.profile = parsed_args.profile;
+  constructor(readonly parsed_args: Namespace) {
+    super(parsed_args);
     this.keyId = parsed_args.keyId;
     this.keyRaw = parsed_args.keyRaw;
     this.ciphertext = parsed_args.ciphertext;
@@ -76,15 +74,5 @@ export class DecryptDataCommand implements Command {
         ...(this.tag !== undefined && { tag: this.tag }),
       },
     };
-  }
-
-  getRequestAttributes() {
-    return {
-      [AttrRpcMethod]: this.methodName,
-      [AttrCryptoProfile]: this.profile,
-    };
-  }
-  getResponseAttributes() {
-    return {};
   }
 }

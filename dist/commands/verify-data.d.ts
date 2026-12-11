@@ -1,21 +1,15 @@
 import { Namespace, SubparsersAction } from 'argparse';
 import { Command } from './command.js';
-import { AttrCryptoProfile, AttrRpcMethod } from '../otel/attributes.js';
 import { VerifyDataPayload } from '@open-crypto-broker/cryptobroker-client';
 export declare function addVerifyDataParser(sub_parsers: SubparsersAction): import("argparse").ArgumentParser;
-export declare class VerifyDataCommand implements Command {
+export declare class VerifyDataCommand extends Command<VerifyDataPayload> {
+    readonly parsed_args: Namespace;
     readonly methodName = "VerifyData";
-    profile: string;
-    keyId: string | undefined;
-    keyRaw: Uint8Array | undefined;
-    input: string;
-    signature: Uint8Array;
-    format: string;
+    private readonly keyId;
+    private readonly keyRaw;
+    private readonly input;
+    private readonly signature;
+    private readonly format;
     constructor(parsed_args: Namespace);
     getPayload(): VerifyDataPayload;
-    getRequestAttributes(): {
-        [AttrRpcMethod]: string;
-        [AttrCryptoProfile]: string;
-    };
-    getResponseAttributes(): {};
 }

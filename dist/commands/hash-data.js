@@ -1,6 +1,7 @@
 import { HashDataOutputFormat, } from '@open-crypto-broker/cryptobroker-client';
 import { enumKeysToStringArray } from '../utils/conversions.js';
-import { AttrCryptoHashAlgorithm, AttrCryptoHashOutputSize, AttrCryptoInputSize, AttrCryptoProfile, AttrRpcMethod, } from '../otel/attributes.js';
+import { AttrCryptoHashAlgorithm, AttrCryptoHashOutputSize, AttrCryptoInputSize, } from '../otel/attributes.js';
+import { Command } from './command.js';
 export function addHashDataParser(sub_parsers) {
     const hashData_parser = sub_parsers.add_parser('hash-data', {
         help: 'Creates a hash',
@@ -18,13 +19,14 @@ export function addHashDataParser(sub_parsers) {
     hashData_parser.add_argument('data');
     return hashData_parser;
 }
-export class HashDataCommand {
+export class HashDataCommand extends Command {
+    parsed_args;
     methodName = 'HashData';
-    profile;
     data;
     format;
     constructor(parsed_args) {
-        this.profile = parsed_args.profile;
+        super(parsed_args);
+        this.parsed_args = parsed_args;
         this.data = parsed_args.data;
         this.format = parsed_args.output_format;
     }
@@ -38,8 +40,7 @@ export class HashDataCommand {
     }
     getRequestAttributes() {
         return {
-            [AttrRpcMethod]: this.methodName,
-            [AttrCryptoProfile]: this.profile,
+            ...super.getRequestAttributes(),
             [AttrCryptoInputSize]: this.data.length,
         };
     }

@@ -16,24 +16,20 @@ export function addHealthDataParser(sub_parsers: SubparsersAction) {
     help: 'request server health status',
   });
 }
-export class HealthDataCommand implements Command {
+export class HealthDataCommand extends Command {
   readonly methodName = 'HealthData';
-  profile: string;
 
-  constructor(parsed_args: Namespace) {
-    this.profile = parsed_args.profile;
+  constructor(readonly parsed_args: Namespace) {
+    super(parsed_args);
   }
 
   getPayload() {
     return {};
   }
 
-  getRequestAttributes() {
+  override getRequestAttributes() {
     return {
       [AttrRpcMethod]: this.methodName,
     };
-  }
-  getResponseAttributes() {
-    return {};
   }
 }
