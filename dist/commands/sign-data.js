@@ -44,7 +44,7 @@ export class SignDataCommand extends Command {
         this.input = parsed_args.input;
         this.format = parsed_args.signature_format;
         // get file contents
-        this.keyRaw = fs.readFileSync(parsed_args.keyFile);
+        this.keyRaw = this.keyRaw && fs.readFileSync(parsed_args.keyFile);
     }
     getPayload() {
         return {

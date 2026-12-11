@@ -50,7 +50,7 @@ export class VerifyDataCommand extends Command {
         this.signature = parsed_args.signature;
         this.format = parsed_args.signature_format;
         // get file contents
-        this.keyRaw = fs.readFileSync(parsed_args.keyFile);
+        this.keyRaw = this.keyRaw && fs.readFileSync(parsed_args.keyFile);
     }
     getPayload() {
         return {
