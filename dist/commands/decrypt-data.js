@@ -9,7 +9,6 @@ export function addDecryptDataParser(sub_parsers) {
     });
     const decryptData_key_group = decryptData_parser.add_mutually_exclusive_group({ required: true });
     decryptData_key_group.add_argument('--keyId', {
-        type: parseInt,
         help: 'Specifies which key from the KMS is used for decryption',
     });
     decryptData_key_group.add_argument('--keyRaw', {
