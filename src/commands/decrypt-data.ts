@@ -14,7 +14,6 @@ export function addDecryptDataParser(sub_parsers: SubparsersAction) {
     { required: true },
   );
   decryptData_key_group.add_argument('--keyId', {
-    type: parseInt,
     help: 'Specifies which key from the KMS is used for decryption',
   });
   decryptData_key_group.add_argument('--keyRaw', {
