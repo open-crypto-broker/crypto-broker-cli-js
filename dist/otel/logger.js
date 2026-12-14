@@ -2,7 +2,8 @@ import { registerInstrumentations } from '@opentelemetry/instrumentation';
 import { WinstonInstrumentation } from '@opentelemetry/instrumentation-winston';
 import { resourceFromAttributes, detectResources, processDetector, } from '@opentelemetry/resources';
 import { logs } from '@opentelemetry/api-logs';
-import { LoggerProvider, BatchLogRecordProcessor, ConsoleLogRecordExporter, } from '@opentelemetry/sdk-logs';
+import { LoggerProvider, BatchLogRecordProcessor, } from '@opentelemetry/sdk-logs';
+import { JsonConsoleLogRecordExporter } from './JsonConsoleLogRecordExporter.js';
 import { OTLPLogExporter as GrpcExporter } from '@opentelemetry/exporter-logs-otlp-grpc';
 import { OTLPLogExporter as HttpExporter } from '@opentelemetry/exporter-logs-otlp-http';
 import { OTLPLogExporter as ProtoExporter } from '@opentelemetry/exporter-logs-otlp-proto';
@@ -21,7 +22,7 @@ const buildExporter = (name) => {
             return undefined;
         case 'console':
             console.error('Registered console log exporter.');
-            return new ConsoleLogRecordExporter();
+            return new JsonConsoleLogRecordExporter();
         case 'otlpgrpc':
             console.error('Registered grpc log exporter.');
             return new GrpcExporter(collectorOptions);
@@ -54,7 +55,7 @@ configuration.logsExporter.split(',').forEach((logsExporter) => {
     // check and continue if exporter is invalid
     if (!exporter)
         return;
-    logProcessors.push(new BatchLogRecordProcessor(exporter));
+    logProcessors.push(new BatchLogRecordProcessor({ exporter }));
 });
 const loggingProvider = new LoggerProvider({
     processors: logProcessors,
@@ -68,7 +69,7 @@ const loggingProvider = new LoggerProvider({
 });
 logs.setGlobalLoggerProvider(loggingProvider);
 registerInstrumentations({
-    instrumentations: [new WinstonInstrumentation()],
+    instrumentations: [new WinstonInstrumentation({ disableLogSending: true })],
 });
 export { loggingProvider };
 //# sourceMappingURL=logger.js.map

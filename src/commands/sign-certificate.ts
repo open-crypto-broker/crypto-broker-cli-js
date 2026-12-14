@@ -8,9 +8,7 @@ import {
 import {
   AttrCryptoCaCertSize,
   AttrCryptoCsrSize,
-  AttrCryptoProfile,
   AttrCryptoSignCertificateSize,
-  AttrRpcMethod,
 } from '../otel/attributes.js';
 import fs from 'fs';
 import { Command } from './command.js';
@@ -56,18 +54,20 @@ export function addSignCertificateParser(sub_parsers: SubparsersAction) {
   return signCertificate_parser;
 }
 
-export class SignCertificateCommand implements Command {
+export class SignCertificateCommand extends Command<
+  SignCertificatePayload,
+  SignCertificateResponse
+> {
   readonly methodName = 'SignCertificate';
-  profile: string;
-  csr: string;
-  caCert: string;
-  encoding: string;
-  keyId: string | undefined;
-  keyRaw: Uint8Array | undefined;
-  subject: string | undefined;
+  private readonly csr: string;
+  private readonly caCert: string;
+  private readonly encoding: string;
+  private readonly keyId: string | undefined;
+  private readonly keyRaw: Uint8Array | undefined;
+  private readonly subject: string | undefined;
 
-  constructor(parsed_args: Namespace) {
-    this.profile = parsed_args.profile;
+  constructor(readonly parsed_args: Namespace) {
+    super(parsed_args);
     this.keyId = parsed_args.keyId;
     this.encoding = parsed_args.encoding;
     this.subject = parsed_args.subject;
@@ -100,15 +100,14 @@ export class SignCertificateCommand implements Command {
     };
   }
 
-  getRequestAttributes() {
+  override getRequestAttributes() {
     return {
-      [AttrRpcMethod]: 'SignCertificate',
-      [AttrCryptoProfile]: this.profile,
+      ...super.getRequestAttributes(),
       [AttrCryptoCsrSize]: this.csr.length,
       [AttrCryptoCaCertSize]: this.caCert.length,
     };
   }
-  getResponseAttributes(response: SignCertificateResponse) {
+  override getResponseAttributes(response: SignCertificateResponse) {
     return {
       [AttrCryptoSignCertificateSize]:
         response.pem?.length ?? response.der?.length ?? 0,

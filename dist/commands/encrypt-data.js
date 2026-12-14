@@ -1,4 +1,4 @@
-import { AttrCryptoProfile, AttrRpcMethod } from '../otel/attributes.js';
+import { Command } from './command.js';
 export function addEncryptDataParser(sub_parsers) {
     const encryptData_parser = sub_parsers.add_parser('encrypt-data', {
         help: 'Encrypts data',
@@ -29,16 +29,17 @@ export function addEncryptDataParser(sub_parsers) {
     });
     return encryptData_parser;
 }
-export class EncryptDataCommand {
+export class EncryptDataCommand extends Command {
+    parsed_args;
     methodName = 'EncryptData';
-    profile;
     keyId;
     keyRaw;
     plaintext;
     nonce;
     aad;
     constructor(parsed_args) {
-        this.profile = parsed_args.profile;
+        super(parsed_args);
+        this.parsed_args = parsed_args;
         this.keyId = parsed_args.keyId;
         this.keyRaw = parsed_args.keyRaw;
         this.plaintext = parsed_args.plaintext;
@@ -58,15 +59,6 @@ export class EncryptDataCommand {
                 ...(this.aad !== undefined && { aad: this.aad }),
             },
         };
-    }
-    getRequestAttributes() {
-        return {
-            [AttrRpcMethod]: this.methodName,
-            [AttrCryptoProfile]: this.profile,
-        };
-    }
-    getResponseAttributes() {
-        return {};
     }
 }
 //# sourceMappingURL=encrypt-data.js.map

@@ -12,24 +12,23 @@ export function addBenchmarkParser(sub_parsers: SubparsersAction) {
   });
 }
 
-export class BenchmarkCommand implements Command {
+export class BenchmarkCommand extends Command {
   readonly methodName = 'Benchmark';
-  profile: string;
 
-  constructor(parsed_args: Namespace) {
-    this.profile = parsed_args.profile;
+  constructor(readonly parsed_args: Namespace) {
+    super(parsed_args);
   }
 
   getPayload() {
     return {};
   }
 
-  getRequestAttributes() {
+  override getRequestAttributes() {
     return {
       [AttrRpcMethod]: this.methodName,
     };
   }
-  getResponseAttributes(response) {
+  override getResponseAttributes(response) {
     return {
       [AttrCorrelationId]: response.metadata?.traceContext?.correlationId,
       [AttrCryptoBenchmarkResultsSize]: response.benchmarkResults.length,

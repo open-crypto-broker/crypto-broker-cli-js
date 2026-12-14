@@ -1,22 +1,16 @@
 import { Namespace, SubparsersAction } from 'argparse';
 import { Command } from './command.js';
 import { DecryptDataPayload } from '@open-crypto-broker/cryptobroker-client';
-import { AttrCryptoProfile, AttrRpcMethod } from '../otel/attributes.js';
 export declare function addDecryptDataParser(sub_parsers: SubparsersAction): import("argparse").ArgumentParser;
-export declare class DecryptDataCommand implements Command {
+export declare class DecryptDataCommand extends Command<DecryptDataPayload> {
+    readonly parsed_args: Namespace;
     readonly methodName = "DecryptData";
-    profile: string;
-    keyId: string | undefined;
-    keyRaw: Uint8Array | undefined;
-    ciphertext: string;
-    nonce: Uint8Array;
-    aad: Uint8Array | undefined;
-    tag: Uint8Array | undefined;
+    private readonly keyId;
+    private readonly keyRaw;
+    private readonly ciphertext;
+    private readonly nonce;
+    private readonly aad;
+    private readonly tag;
     constructor(parsed_args: Namespace);
     getPayload(): DecryptDataPayload;
-    getRequestAttributes(): {
-        [AttrRpcMethod]: string;
-        [AttrCryptoProfile]: string;
-    };
-    getResponseAttributes(): {};
 }

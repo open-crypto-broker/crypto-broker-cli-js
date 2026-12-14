@@ -1,7 +1,8 @@
 import { enumKeysToStringArray } from '../utils/conversions.js';
 import { SignCertificateOutputFormat, } from '@open-crypto-broker/cryptobroker-client';
-import { AttrCryptoCaCertSize, AttrCryptoCsrSize, AttrCryptoProfile, AttrCryptoSignCertificateSize, AttrRpcMethod, } from '../otel/attributes.js';
+import { AttrCryptoCaCertSize, AttrCryptoCsrSize, AttrCryptoSignCertificateSize, } from '../otel/attributes.js';
 import fs from 'fs';
+import { Command } from './command.js';
 export function addSignCertificateParser(sub_parsers) {
     const signCertificate_parser = sub_parsers.add_parser('sign-certificate', {
         help: 'Signs a CSR',
@@ -38,9 +39,9 @@ export function addSignCertificateParser(sub_parsers) {
     });
     return signCertificate_parser;
 }
-export class SignCertificateCommand {
+export class SignCertificateCommand extends Command {
+    parsed_args;
     methodName = 'SignCertificate';
-    profile;
     csr;
     caCert;
     encoding;
@@ -48,7 +49,8 @@ export class SignCertificateCommand {
     keyRaw;
     subject;
     constructor(parsed_args) {
-        this.profile = parsed_args.profile;
+        super(parsed_args);
+        this.parsed_args = parsed_args;
         this.keyId = parsed_args.keyId;
         this.encoding = parsed_args.encoding;
         this.subject = parsed_args.subject;
@@ -79,8 +81,7 @@ export class SignCertificateCommand {
     }
     getRequestAttributes() {
         return {
-            [AttrRpcMethod]: 'SignCertificate',
-            [AttrCryptoProfile]: this.profile,
+            ...super.getRequestAttributes(),
             [AttrCryptoCsrSize]: this.csr.length,
             [AttrCryptoCaCertSize]: this.caCert.length,
         };

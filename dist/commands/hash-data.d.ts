@@ -1,19 +1,17 @@
 import { HashDataPayload, HashDataResponse } from '@open-crypto-broker/cryptobroker-client';
 import { Namespace, SubparsersAction } from 'argparse';
-import { AttrCryptoHashAlgorithm, AttrCryptoHashOutputSize, AttrCryptoInputSize, AttrCryptoProfile, AttrRpcMethod } from '../otel/attributes.js';
+import { AttrCryptoHashAlgorithm, AttrCryptoHashOutputSize } from '../otel/attributes.js';
 import { Command } from './command.js';
 export declare function addHashDataParser(sub_parsers: SubparsersAction): import("argparse").ArgumentParser;
-export declare class HashDataCommand implements Command {
+export declare class HashDataCommand extends Command<HashDataPayload, HashDataResponse> {
+    readonly parsed_args: Namespace;
     readonly methodName = "HashData";
-    profile: string;
-    data: string;
-    format: string;
+    private readonly data;
+    private readonly format;
     constructor(parsed_args: Namespace);
     getPayload(): HashDataPayload;
     getRequestAttributes(): {
-        [AttrRpcMethod]: string;
-        [AttrCryptoProfile]: string;
-        [AttrCryptoInputSize]: number;
+        [x: string]: string | number | undefined;
     };
     getResponseAttributes(response: HashDataResponse): {
         [AttrCryptoHashAlgorithm]: string | undefined;

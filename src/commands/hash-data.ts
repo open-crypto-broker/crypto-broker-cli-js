@@ -9,8 +9,6 @@ import {
   AttrCryptoHashAlgorithm,
   AttrCryptoHashOutputSize,
   AttrCryptoInputSize,
-  AttrCryptoProfile,
-  AttrRpcMethod,
 } from '../otel/attributes.js';
 import { Command } from './command.js';
 
@@ -32,14 +30,16 @@ export function addHashDataParser(sub_parsers: SubparsersAction) {
   return hashData_parser;
 }
 
-export class HashDataCommand implements Command {
+export class HashDataCommand extends Command<
+  HashDataPayload,
+  HashDataResponse
+> {
   readonly methodName = 'HashData';
-  profile: string;
-  data: string;
-  format: string;
+  private readonly data: string;
+  private readonly format: string;
 
-  constructor(parsed_args: Namespace) {
-    this.profile = parsed_args.profile;
+  constructor(readonly parsed_args: Namespace) {
+    super(parsed_args);
     this.data = parsed_args.data;
     this.format = parsed_args.output_format;
   }
@@ -54,14 +54,13 @@ export class HashDataCommand implements Command {
     };
   }
 
-  getRequestAttributes() {
+  override getRequestAttributes() {
     return {
-      [AttrRpcMethod]: this.methodName,
-      [AttrCryptoProfile]: this.profile,
+      ...super.getRequestAttributes(),
       [AttrCryptoInputSize]: this.data.length,
     };
   }
-  getResponseAttributes(response: HashDataResponse) {
+  override getResponseAttributes(response: HashDataResponse) {
     return {
       [AttrCryptoHashAlgorithm]: response.descriptor?.algorithm,
       [AttrCryptoHashOutputSize]:

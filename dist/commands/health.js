@@ -1,3 +1,4 @@
+import { Command } from './command.js';
 import { AttrRpcMethod } from '../otel/attributes.js';
 /*enum ServingStatus {
   UNKNOWN = 0,
@@ -12,11 +13,12 @@ export function addHealthDataParser(sub_parsers) {
         help: 'request server health status',
     });
 }
-export class HealthDataCommand {
+export class HealthDataCommand extends Command {
+    parsed_args;
     methodName = 'HealthData';
-    profile;
     constructor(parsed_args) {
-        this.profile = parsed_args.profile;
+        super(parsed_args);
+        this.parsed_args = parsed_args;
     }
     getPayload() {
         return {};
@@ -25,9 +27,6 @@ export class HealthDataCommand {
         return {
             [AttrRpcMethod]: this.methodName,
         };
-    }
-    getResponseAttributes() {
-        return {};
     }
 }
 //# sourceMappingURL=health.js.map

@@ -1,6 +1,5 @@
 import { Namespace, SubparsersAction } from 'argparse';
 import { Command } from './command.js';
-import { AttrCryptoProfile, AttrRpcMethod } from '../otel/attributes.js';
 import {
   SignatureFormat,
   SignDataPayload,
@@ -37,22 +36,21 @@ export function addSignDataParser(sub_parsers: SubparsersAction) {
   return signData_parser;
 }
 
-export class SignDataCommand implements Command {
+export class SignDataCommand extends Command<SignDataPayload> {
   readonly methodName = 'SignData';
-  profile: string;
-  keyId: string | undefined;
-  keyRaw: Uint8Array | undefined;
-  input: string;
-  format: string;
+  private readonly keyId: string | undefined;
+  private readonly keyRaw: Uint8Array | undefined;
+  private readonly input: string;
+  private readonly format: string;
 
-  constructor(parsed_args: Namespace) {
-    this.profile = parsed_args.profile;
+  constructor(readonly parsed_args: Namespace) {
+    super(parsed_args);
     this.keyId = parsed_args.keyId;
     this.input = parsed_args.input;
     this.format = parsed_args.signature_format;
 
     // get file contents
-    this.keyRaw = fs.readFileSync(parsed_args.keyFile);
+    this.keyRaw = this.keyRaw && fs.readFileSync(parsed_args.keyFile);
   }
 
   getPayload(): SignDataPayload {
@@ -68,15 +66,5 @@ export class SignDataCommand implements Command {
       signatureFormat:
         SignatureFormat[this.format] ?? SignatureFormat.SIGNATURE_FORMAT_RAW,
     };
-  }
-
-  getRequestAttributes() {
-    return {
-      [AttrRpcMethod]: this.methodName,
-      [AttrCryptoProfile]: this.profile,
-    };
-  }
-  getResponseAttributes() {
-    return {};
   }
 }
