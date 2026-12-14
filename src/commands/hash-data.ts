@@ -3,7 +3,7 @@ import {
   HashDataPayload,
   HashDataResponse,
 } from '@open-crypto-broker/cryptobroker-client';
-import { ArgumentTypeError, Namespace, SubparsersAction } from 'argparse';
+import { Namespace, SubparsersAction } from 'argparse';
 import { enumKeysToStringArray } from '../utils/conversions.js';
 import {
   AttrCryptoHashAlgorithm,
@@ -27,16 +27,8 @@ export function addHashDataParser(sub_parsers: SubparsersAction) {
     help: 'Specifies which encoding should be used for the hashing operation',
   });
   hashData_parser.add_argument('--output-bytes', {
-    help: 'SHAKE digest length in bytes (defaults to the profile minimum)',
-    type: (value: string) => {
-      const size = Number(value);
-      if (!/^[0-9]+$/.test(value) || size > 0xffffffff) {
-        throw new ArgumentTypeError(
-          'expected an unsigned 32-bit decimal integer',
-        );
-      }
-      return size;
-    },
+    help: 'SHAKE digest length in bytes. If omitted, the server uses the profile minimum.',
+    type: Number,
   });
   hashData_parser.add_argument('data');
   return hashData_parser;
