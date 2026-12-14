@@ -1,4 +1,5 @@
 import { HashDataOutputFormat, } from '@open-crypto-broker/cryptobroker-client';
+import { ArgumentTypeError } from 'argparse';
 import { enumKeysToStringArray } from '../utils/conversions.js';
 import { AttrCryptoHashAlgorithm, AttrCryptoHashOutputSize, AttrCryptoInputSize, } from '../otel/attributes.js';
 import { Command } from './command.js';
@@ -16,6 +17,16 @@ export function addHashDataParser(sub_parsers) {
         type: (str) => str.toUpperCase(),
         help: 'Specifies which encoding should be used for the hashing operation',
     });
+    hashData_parser.add_argument('--output-bytes', {
+        help: 'SHAKE digest length in bytes (defaults to the profile minimum)',
+        type: (value) => {
+            const size = Number(value);
+            if (!/^[0-9]+$/.test(value) || size > 0xffffffff) {
+                throw new ArgumentTypeError('expected an unsigned 32-bit decimal integer');
+            }
+            return size;
+        },
+    });
     hashData_parser.add_argument('data');
     return hashData_parser;
 }
@@ -24,16 +35,19 @@ export class HashDataCommand extends Command {
     methodName = 'HashData';
     data;
     format;
+    outputBytes;
     constructor(parsed_args) {
         super(parsed_args);
         this.parsed_args = parsed_args;
         this.data = parsed_args.data;
         this.format = parsed_args.output_format;
+        this.outputBytes = parsed_args.output_bytes;
     }
     getPayload() {
         return {
             profile: this.profile,
             input: Buffer.from(this.data),
+            outputBytes: this.outputBytes,
             outputFormat: HashDataOutputFormat[this.format] ??
                 HashDataOutputFormat.HASH_OUTPUT_FORMAT_HEX,
         };
