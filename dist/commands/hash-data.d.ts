@@ -8,6 +8,7 @@ export declare class HashDataCommand extends Command<HashDataPayload, HashDataRe
     readonly methodName = "HashData";
     private readonly data;
     private readonly format;
+    private readonly outputBytes;
     constructor(parsed_args: Namespace);
     getPayload(): HashDataPayload;
     getRequestAttributes(): {
