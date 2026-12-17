@@ -46,7 +46,7 @@ jobs:
           persist-credentials: false
 
       - name: Run version bump
-        uses: open-crypto-broker/.github/actions/npm-version-bump@main # nolint # zizmor: ignore[unpinned-uses]
+        uses: open-crypto-broker/.github/actions/npm-version-bump@ee56af26fef6aca66b4bed49b5e6dfa13310f671 # v0.1.0
         with:
           version: ${{ inputs.version }}
           token: ${{ steps.app-token.outputs.token }}
