@@ -38,7 +38,7 @@
   "description": "Client Javascript repository to interact with a deployed Crypto Broker Server",
   "dependencies": {
     "@grpc/grpc-js": "^1.14.6",
-    "@open-crypto-broker/cryptobroker-client": "0.6.0",
+    "@open-crypto-broker/cryptobroker-client": "0.6.1",
     "@opentelemetry/api": "~1.9.1",
     "@opentelemetry/api-logs": "^0.223.2",
     "@opentelemetry/core": "^2.12.1",
