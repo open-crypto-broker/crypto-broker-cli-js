@@ -3,6 +3,29 @@
 The list of commits in this changelog is automatically generated in the release process.
 The commits follow the Conventional Commit specification.
 
+## [0.6.1] - 2026-12-17
+
+### 🚀 Features
+
+- Pin internal workflows (#103)
+- Pin internal workflows (#101)
+- Add --output-bytes to hash-data for SHAKE (#98)
+- Pin Taskfile version (#100)
+- Added kms tasks and argument check fixes (#99)
+
+### 🐛 Bug Fixes
+
+- Added sign-format prefix for resolving enum (#102)
+
+### 🚜 Refactor
+
+- Cli telemetry and commands (#94)
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump version to v0.6.1
+- Bump version to v0.6.1-rc.0
+
 ## [0.6.0] - 2026-11-30
 
 ### 🐛 Bug Fixes
