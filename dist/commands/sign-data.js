@@ -42,7 +42,7 @@ export class SignDataCommand extends Command {
         this.parsed_args = parsed_args;
         this.keyId = parsed_args.keyId;
         this.input = parsed_args.input;
-        this.format = parsed_args.signature_format;
+        this.format = `SIGNATURE_FORMAT_${parsed_args.signature_format}`;
         // get file contents
         this.keyRaw = parsed_args.keyFile && fs.readFileSync(parsed_args.keyFile);
     }
