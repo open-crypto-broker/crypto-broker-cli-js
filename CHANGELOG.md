@@ -3,6 +3,15 @@
 The list of commits in this changelog is automatically generated in the release process.
 The commits follow the Conventional Commit specification.
 
+## [0.6.2] - 2026-12-21
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump version to v0.6.2
+- Bump version to v0.6.2-rc.0
+- Update Alpine in Dockerfile (#106)
+- Release version bump (#105)
+
 ## [0.6.1] - 2026-12-17
 
 ### 🚀 Features
