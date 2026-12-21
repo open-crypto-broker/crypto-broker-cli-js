@@ -2,7 +2,7 @@
 ## This is a simple CLI application that can be used to test the Crypto Broker Server. It is not intended for production use.
 
 ARG NODE_VERSION=24
-ARG ALPINE_VERSION=3.24
+ARG ALPINE_VERSION=3.25
 
 # Runtime user/group id. Must match the uid that owns the crypto-broker server's
 # Unix socket (default 1000, which is also the node image's built-in `node` user).
